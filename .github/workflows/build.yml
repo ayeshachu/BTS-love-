@@ -1,0 +1,40 @@
+name: Flutter APK Cloud Compiler
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download & Extract Your ZIP
+        run: |
+          curl -L -o project.zip "https://files.catbox.moe/etjrvw.zip"
+          unzip project.zip
+          # This moves files out of any accidental nested folder so the compiler finds pubspec.yaml
+          mv */* . || true
+
+      - name: Setup Java Environment
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter Compiler
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Fetch App Dependencies
+        run: flutter pub get
+
+      - name: Compile Asli APK
+        run: flutter build apk --release
+
+      - name: Save Real APK File
+        uses: actions/upload-artifact@v4
+        with:
+          name: Real-BTS-Army-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          
