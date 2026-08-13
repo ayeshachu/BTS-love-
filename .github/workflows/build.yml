@@ -10,10 +10,15 @@ jobs:
 
       - name: Download & Extract Your ZIP
         run: |
-          curl -L -o project.zip "https://files.catbox.moe/etjrvw.zip"
-          unzip project.zip
-          # This moves files out of any accidental nested folder so the compiler finds pubspec.yaml
-          mv */* . || true
+          curl -L -o project.zip "https://catbox.moe"
+          unzip project.zip -d extracted_project
+          
+          # Pura deep structure check karke files ko root par lane ka automated solution
+          find extracted_project -name "pubspec.yaml" -exec dirname {} \; > project_path.txt
+          PROJECT_DIR=$(cat project_path.txt)
+          echo "Found project root at: $PROJECT_DIR"
+          cp -r $PROJECT_DIR/* .
+          cp -r $PROJECT_DIR/.* . 2>/dev/null || true
 
       - name: Setup Java Environment
         uses: actions/setup-java@v4
@@ -27,10 +32,12 @@ jobs:
           channel: 'stable'
 
       - name: Fetch App Dependencies
-        run: flutter pub get
+        run: |
+          flutter pub get
 
       - name: Compile Asli APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
 
       - name: Save Real APK File
         uses: actions/upload-artifact@v4
